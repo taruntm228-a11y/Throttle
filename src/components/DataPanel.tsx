@@ -49,7 +49,7 @@ export function DataPanel({
                   accept=".csv,text/csv"
                   aria-label={`Upload ${f.label}`}
                   onChange={(e) => e.target.files?.[0] && read(e.target.files[0], f.kind)}
-                  className="text-[13px] file:mr-3 file:px-3 file:py-1.5 file:rounded file:border-0 file:bg-volt file:text-black file:font-semibold file:cursor-pointer"
+                  className="text-[13px] file:mr-3 file:px-3 file:py-1.5 file:rounded file:border-0 file:bg-pit-text file:text-white file:font-semibold file:cursor-pointer"
                 />
                 <button
                   onClick={() => {
@@ -66,7 +66,7 @@ export function DataPanel({
               </div>
             </div>
           ))}
-          {msg && <p className="text-volt text-[14px]">{msg}</p>}
+          {msg && <p className="text-volt-ink text-[14px]">{msg}</p>}
           {errors.length > 0 && (
             <ul className="text-[13px] text-flag-amber space-y-1">{errors.map((e) => <li key={e}>{e}</li>)}</ul>
           )}

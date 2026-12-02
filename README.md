@@ -1,6 +1,6 @@
-# Green Flag
+# Throttle
 
-Paid media pacing for Latin American markets. Load the media plan and the daily delivery export, and Green Flag tells you which lines are off pace, why, and what to change today.
+Paid media pacing for Latin American markets. Load the media plan and the daily delivery export, and Throttle tells you which lines are off pace, why, and what to change today.
 
 Built as a working concept by Tarun Mishra. The sample month uses made-up numbers.
 
@@ -46,11 +46,11 @@ Pacing is a daily routine. The same inputs should give the same answer every mor
 5. Chile Meta CPMs up 50% from Nov 17
 6. Mexico Snapchat export missing for Nov 19
 
-The tests check that Green Flag catches all six and raises **no other actionable alert**, that the Buen Fin CPM rise is explained rather than flagged, that Brazil YouTube stays green even though straight-line pacing would call it 13% hot, and that clean data produces zero alerts.
+The tests check that Throttle catches all six and raises **no other actionable alert**, that the Buen Fin CPM rise is explained rather than flagged, that Brazil YouTube stays green even though straight-line pacing would call it 13% hot, and that clean data produces zero alerts.
 
 ## Limits
 
-- Platform budget caps (e.g. Google's 2× daily / 30.4× monthly, Meta's 75% daily flex) protect each platform's own setting. Green Flag protects the plan across platforms. It does not change budgets in the platforms.
+- Platform budget caps (e.g. Google's 2× daily / 30.4× monthly, Meta's 75% daily flex) protect each platform's own setting. Throttle protects the plan across platforms. It does not change budgets in the platforms.
 - Data comes from CSV exports. Live API connectors are the next step.
 - Exchange rates are fetched live when possible, otherwise approximate fallback rates are used and labelled.
 - Moment weights are a planning choice, not a forecast.

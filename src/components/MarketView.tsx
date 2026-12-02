@@ -5,17 +5,17 @@ import { prettyDate } from '@/lib/dates';
 import { money, pct } from '@/lib/format';
 import type { Alert, EngineResult, SpendRow } from '@/lib/types';
 import { AlertCard } from './Alerts';
-import { Chip, Panel, StatusPill } from './ui';
+import { Chip, Panel, StatusPill, TOOLTIP } from './ui';
 
 const PLATFORM_COLOR: Record<string, string> = {
   Meta: '#95D600',
-  TikTok: '#F2F3EE',
-  YouTube: '#FF4D3D',
-  Snapchat: '#FFB547',
-  Twitch: '#9F8CFF',
+  TikTok: '#0A0A0A',
+  YouTube: '#E5402A',
+  Snapchat: '#E5B800',
+  Twitch: '#7C6BE0',
 };
 const pc = (p: string) => PLATFORM_COLOR[p] ?? '#8A8D84';
-const tip = { contentStyle: { background: '#1A1C17', border: '1px solid #2A2D25', borderRadius: 4 }, labelStyle: { color: '#F2F3EE' } };
+const tip = TOOLTIP;
 const day = (d: string) => Number(d.slice(-2));
 
 export function MarketView({ res, alerts, spend, market, setMarket }: { res: EngineResult; alerts: Alert[]; spend: SpendRow[]; market: string; setMarket: (m: string) => void }) {
@@ -98,9 +98,9 @@ export function MarketView({ res, alerts, spend, market, setMarket }: { res: Eng
                 <YAxis tickFormatter={fmtAxis} tickLine={false} axisLine={false} width={56} />
                 <Tooltip {...tip} labelFormatter={(d) => prettyDate(`${res.month}-${String(d).padStart(2, '0')}`)} formatter={(v, n) => [money(Number(v), cur), n]} />
                 <Legend wrapperStyle={{ fontSize: 13 }} />
-                <Line name="Straight-line plan" dataKey="flat" stroke="#4a4d44" strokeDasharray="4 4" dot={false} isAnimationActive={false} />
-                <Line name="Plan with moments" dataKey="plan" stroke="#8A8D84" strokeWidth={2} dot={false} isAnimationActive={false} />
-                <Line name="Actual" dataKey="actual" stroke="#95D600" strokeWidth={2.5} dot={false} isAnimationActive={false} />
+                <Line name="Straight-line plan" dataKey="flat" stroke="#B5B9AE" strokeDasharray="4 4" dot={false} isAnimationActive={false} />
+                <Line name="Plan with moments" dataKey="plan" stroke="#0A0A0A" strokeWidth={1.75} dot={false} isAnimationActive={false} />
+                <Line name="Actual" dataKey="actual" stroke="#5E9A00" strokeWidth={3} dot={false} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -110,7 +110,7 @@ export function MarketView({ res, alerts, spend, market, setMarket }: { res: Eng
         </Panel>
 
         <Panel title="Lines" note={`Day ${res.elapsedDays} of ${res.daysInMonth}`}>
-          <ul className="divide-y divide-pit-line">
+          <ul className="divide-y divide-pit-line border-t border-pit-line">
             {rows.map((r) => (
               <li key={r.key} className="px-5 py-3">
                 <div className="flex justify-between items-baseline">
@@ -140,7 +140,7 @@ export function MarketView({ res, alerts, spend, market, setMarket }: { res: Eng
                 {rows.map((r) => (
                   <Bar key={r.platform} dataKey={r.platform} stackId="s" fill={pc(r.platform)} isAnimationActive={false} />
                 ))}
-                <Line dataKey="plan" type="stepAfter" stroke="#F2F3EE" strokeWidth={1.5} dot={false} isAnimationActive={false} />
+                <Line dataKey="plan" type="stepAfter" stroke="#0A0A0A" strokeWidth={1.5} dot={false} isAnimationActive={false} />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
@@ -175,8 +175,8 @@ export function MarketView({ res, alerts, spend, market, setMarket }: { res: Eng
                 <YAxis yAxisId="freq" orientation="right" tickFormatter={(v) => v.toFixed(1)} tickLine={false} axisLine={false} width={36} />
                 <Tooltip {...tip} formatter={(v, n) => [n === 'CTR' ? `${Number(v).toFixed(2)}%` : Number(v).toFixed(2), n]} />
                 <Legend wrapperStyle={{ fontSize: 13 }} />
-                <Line yAxisId="ctr" name="CTR" dataKey="ctr" stroke="#95D600" strokeWidth={2} dot={false} isAnimationActive={false} />
-                <Line yAxisId="freq" name="Frequency" dataKey="freq" stroke="#FF4D3D" strokeWidth={2} dot={false} isAnimationActive={false} />
+                <Line yAxisId="ctr" name="CTR" dataKey="ctr" stroke="#5E9A00" strokeWidth={2} dot={false} isAnimationActive={false} />
+                <Line yAxisId="freq" name="Frequency" dataKey="freq" stroke="#E5402A" strokeWidth={2} dot={false} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>

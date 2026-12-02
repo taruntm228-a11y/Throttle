@@ -2,12 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
-html, body { background: #000; color: #F2F3EE; }
+:root { color-scheme: light; }
+html, body { background: #F3F4F1; color: #0A0A0A; }
 body { font-family: Barlow, system-ui, sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 .num { font-family: "Barlow Condensed", sans-serif; font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid #95D600; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #5E9A00; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-.recharts-cartesian-grid line { stroke: #2A2D25; }
-.recharts-text { fill: #8A8D84; font-size: 12px; }
+.recharts-cartesian-grid line { stroke: #ECEEE8; }
+.recharts-text { fill: #6B6F66; font-size: 12px; }
 ::selection { background: #95D600; color: #000; }

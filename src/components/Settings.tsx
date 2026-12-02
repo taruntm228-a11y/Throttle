@@ -39,7 +39,7 @@ export function RulesPanel({ rules, setRules }: { rules: Rules; setRules: (r: Ru
                     const n = Number(e.target.value);
                     if (Number.isFinite(n)) setRules({ ...rules, [r.key]: r.pct ? n / 100 : n });
                   }}
-                  className="num text-[17px] w-24 bg-pit-raised border border-pit-line rounded px-2 py-1 text-right"
+                  className="num text-[17px] w-24 bg-white border border-pit-line rounded-md px-2 py-1 text-right"
                 />
                 <span className="text-pit-mute w-4">{r.pct ? '%' : ''}</span>
               </div>
@@ -65,7 +65,7 @@ export function MomentsPanel({ moments, setMoments }: { moments: Moment[]; setMo
     setMoments(next);
     force((x) => x + 1);
   };
-  const inp = 'bg-pit-raised border border-pit-line rounded px-2 py-1';
+  const inp = 'bg-white border border-pit-line rounded-md px-2 py-1';
   return (
     <Panel title="Moments" note="Weight above 1 spends more, below 1 holds back">
       <div className="overflow-x-auto">
@@ -89,7 +89,7 @@ export function MomentsPanel({ moments, setMoments }: { moments: Moment[]; setMo
                 <td className="px-2"><input aria-label="End" type="date" className={inp} value={m.end} onChange={(e) => upd(i, { end: e.target.value })} /></td>
                 <td className="px-2"><input aria-label="Ramp days" type="number" min={0} className={`${inp} w-16 num`} value={m.rampDays} onChange={(e) => upd(i, { rampDays: Math.max(0, Number(e.target.value)) })} /></td>
                 <td className="px-2"><input aria-label="Weight" type="number" step={0.1} min={0.1} className={`${inp} w-20 num`} value={m.weight} onChange={(e) => upd(i, { weight: Math.max(0.1, Number(e.target.value)) })} /></td>
-                <td className="px-2"><input aria-label="Clutter" type="checkbox" className="accent-[#95D600] w-4 h-4" checked={m.clutter} onChange={(e) => upd(i, { clutter: e.target.checked })} /></td>
+                <td className="px-2"><input aria-label="Clutter" type="checkbox" className="accent-[#5E9A00] w-4 h-4" checked={m.clutter} onChange={(e) => upd(i, { clutter: e.target.checked })} /></td>
                 <td className="px-2"><button className="text-pit-mute hover:text-flag-red" onClick={() => setMoments(moments.filter((_, j) => j !== i))}>Remove</button></td>
               </tr>
             ))}
@@ -97,7 +97,7 @@ export function MomentsPanel({ moments, setMoments }: { moments: Moment[]; setMo
         </table>
       </div>
       <div className="px-5 py-3 border-t border-pit-line">
-        <button className="text-volt hover:underline" onClick={() => setMoments([...moments, blank()])}>Add a moment</button>
+        <button className="text-volt-ink font-medium hover:underline" onClick={() => setMoments([...moments, blank()])}>Add a moment</button>
       </div>
     </Panel>
   );

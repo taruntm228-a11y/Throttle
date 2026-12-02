@@ -8,7 +8,7 @@ import '@fontsource/barlow-condensed/700.css';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Green Flag — LATAM media pacing',
+  title: 'Throttle — LATAM media pacing',
   description: 'Pacing, delivery and creative alerts for paid media across Latin American markets.',
 };
 

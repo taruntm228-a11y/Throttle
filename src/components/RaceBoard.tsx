@@ -22,7 +22,7 @@ function Spark({ r, asOf }: { r: RowPacing; asOf: string }) {
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 2, right: 2, bottom: 2, left: 2 }}>
           <YAxis hide domain={[0, 'dataMax']} />
-          <Line dataKey="p" type="stepAfter" stroke="#4a4d44" strokeWidth={1} dot={false} isAnimationActive={false} />
+          <Line dataKey="p" type="stepAfter" stroke="#C9CCC3" strokeWidth={1} dot={false} isAnimationActive={false} />
           <Line dataKey="a" stroke={STATUS_COLOR[r.status]} strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls={false} />
         </LineChart>
       </ResponsiveContainer>
@@ -50,7 +50,7 @@ export function RaceBoard({ res, alerts, onPick }: { res: EngineResult; alerts: 
             <tbody key={m} className="border-t border-pit-line">
               <tr>
                 <td colSpan={5} className="px-5 pt-4 pb-1">
-                  <button onClick={() => onPick(m)} className="font-display text-[19px] font-semibold tracking-wide hover:text-volt">
+                  <button onClick={() => onPick(m)} className="text-[15px] font-semibold hover:text-volt-ink">
                     {m} <span className="text-pit-mute font-sans text-[13px] font-normal ml-1">{rows[0].currency}</span>
                   </button>
                 </td>
@@ -59,14 +59,14 @@ export function RaceBoard({ res, alerts, onPick }: { res: EngineResult; alerts: 
                 const n = alerts.filter((a) => a.market === r.market && a.platform === r.platform && a.severity !== 'info').length;
                 const late = r.lastDataDate && r.lastDataDate < res.asOf;
                 return (
-                  <tr key={r.key} onClick={() => onPick(m)} className="cursor-pointer hover:bg-pit-raised/60">
+                  <tr key={r.key} onClick={() => onPick(m)} className="cursor-pointer hover:bg-pit-raised">
                     <td className="px-5 py-2">
                       <span>{r.platform}</span>
                       {n > 0 && <span className="ml-2 text-[12px] text-pit-mute">{n} alert{n > 1 ? 's' : ''}</span>}
                     </td>
                     <td className="px-3 py-2">
                       <StatusPill status={r.status} />
-                      {late && <span className="block text-[12px] text-flag-amber">Data late</span>}
+                      {late && <span className="block text-[12px] text-flag-amber font-medium">Data late</span>}
                     </td>
                     <td className="px-3 py-2 text-right num text-[17px]">
                       {money(r.actual, r.currency)} <span className="text-pit-mute">/ {money(r.expected, r.currency)}</span>

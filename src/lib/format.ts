@@ -21,8 +21,9 @@ export function pct(r: number, digits = 0): string {
 }
 
 export function signedPct(r: number, digits = 0): string {
-  const v = r * 100;
-  return `${v >= 0 ? '+' : ''}${v.toFixed(digits)}%`;
+  const v = Number((r * 100).toFixed(digits));
+  if (v === 0) return `${(0).toFixed(digits)}%`;
+  return `${v > 0 ? '+' : ''}${v.toFixed(digits)}%`;
 }
 
 export function num(n: number): string {

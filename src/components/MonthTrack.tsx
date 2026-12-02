@@ -4,6 +4,7 @@ import { addDays, prettyDate } from '@/lib/dates';
 import { usd } from '@/lib/format';
 import { FxState, toUSD } from '@/lib/fx';
 import type { EngineResult, Moment } from '@/lib/types';
+import { TOOLTIP } from './ui';
 
 export function MonthTrack({ res, moments, fx }: { res: EngineResult; moments: Moment[]; fx: FxState }) {
   const days = res.rows[0]?.days ?? [];
@@ -35,12 +36,12 @@ export function MonthTrack({ res, moments, fx }: { res: EngineResult; moments: M
 
   return (
     <div>
-      <div className="h-[216px] -ml-2">
+      <div className="h-[300px] -ml-2">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 44, right: 8, bottom: 0, left: 0 }}>
             <defs>
               <pattern id="hold" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <line x1="0" y1="0" x2="0" y2="6" stroke="#3a3d34" strokeWidth="3" />
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#D9DCD3" strokeWidth="3" />
               </pattern>
             </defs>
             {visible.map(({ m, a, b, row }) => (
@@ -49,30 +50,30 @@ export function MonthTrack({ res, moments, fx }: { res: EngineResult; moments: M
                 x1={a - 0.5}
                 x2={b + 0.5}
                 fill={m.kind === 'push' ? '#95D600' : 'url(#hold)'}
-                fillOpacity={m.kind === 'push' ? 0.12 : 1}
+                fillOpacity={m.kind === 'push' ? 0.16 : 1}
                 ifOverflow="extendDomain"
-                label={{ value: m.name, position: 'insideTopLeft', fill: m.kind === 'push' ? '#95D600' : '#8A8D84', fontSize: 12, dy: row ? -20 : -38 }}
+                label={{ value: m.name, position: 'insideTopLeft', fill: m.kind === 'push' ? '#3F6600' : '#6B6F66', fontSize: 12, dy: row ? -20 : -38 }}
               />
             ))}
-            <XAxis dataKey="day" type="number" domain={[0.5, res.daysInMonth + 0.5]} ticks={[1, 5, 10, 15, 20, 25, res.daysInMonth]} tickLine={false} axisLine={{ stroke: '#2A2D25' }} />
+            <XAxis dataKey="day" type="number" domain={[0.5, res.daysInMonth + 0.5]} ticks={[1, 5, 10, 15, 20, 25, res.daysInMonth]} tickLine={false} axisLine={{ stroke: '#E4E6E0' }} />
             <YAxis hide />
             <Tooltip
-              cursor={{ fill: 'rgba(255,255,255,0.04)' }}
-              contentStyle={{ background: '#1A1C17', border: '1px solid #2A2D25', borderRadius: 4 }}
+              cursor={{ fill: 'rgba(10,10,10,0.04)' }}
+              {...TOOLTIP}
               labelFormatter={(d) => prettyDate(`${res.month}-${String(d).padStart(2, '0')}`)}
               formatter={(v, n) => [usd(Number(v)), n === 'planned' ? 'Plan' : 'Spent']}
             />
-            <Area dataKey="planned" type="stepAfter" stroke="#8A8D84" strokeWidth={1.5} fill="#F2F3EE" fillOpacity={0.05} isAnimationActive={false} />
+            <Area dataKey="planned" type="stepAfter" stroke="#0A0A0A" strokeWidth={1.5} fill="#0A0A0A" fillOpacity={0.03} isAnimationActive={false} />
             <Bar dataKey="actual" fill="#95D600" barSize={10} radius={[2, 2, 0, 0]} isAnimationActive={false} />
-            <ReferenceLine x={asOfDay + 0.5} stroke="#F2F3EE" strokeDasharray="3 3" label={{ value: 'Today', position: 'insideTopRight', fill: '#F2F3EE', fontSize: 12 }} />
+            <ReferenceLine x={asOfDay + 0.5} stroke="#0A0A0A" strokeDasharray="3 3" label={{ value: 'Today', position: 'insideTopRight', fill: '#0A0A0A', fontSize: 12 }} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
       <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-pit-mute mt-2">
         <span className="inline-flex items-center gap-2"><span className="w-3 h-3 bg-volt rounded-sm" /> Spent per day (USD)</span>
-        <span className="inline-flex items-center gap-2"><span className="w-4 border-t-2 border-pit-mute" /> Plan per day</span>
-        <span className="inline-flex items-center gap-2"><span className="w-3 h-3 rounded-sm" style={{ background: 'rgba(149,214,0,.25)' }} /> Push: plan spends more</span>
-        <span className="inline-flex items-center gap-2"><span className="w-3 h-3 rounded-sm" style={{ background: 'repeating-linear-gradient(45deg,#3a3d34 0 3px,transparent 3px 6px)' }} /> Hold: plan spends less</span>
+        <span className="inline-flex items-center gap-2"><span className="w-4 border-t-2 border-pit-text" /> Plan per day</span>
+        <span className="inline-flex items-center gap-2"><span className="w-3 h-3 rounded-sm" style={{ background: 'rgba(149,214,0,.3)' }} /> Push: plan spends more</span>
+        <span className="inline-flex items-center gap-2"><span className="w-3 h-3 rounded-sm" style={{ background: 'repeating-linear-gradient(45deg,#D9DCD3 0 3px,transparent 3px 6px)' }} /> Hold: plan spends less</span>
       </div>
     </div>
   );

@@ -20,6 +20,7 @@ const T = {
     sign: 'Recommendations need approval before changes go live.',
     type: { underspend: 'Underspend', overspend: 'Overspend', stall: 'Stalled', fatigue: 'Creative fatigue', cpm: 'CPM spike', missing: 'Missing data' },
     atStake: 'at stake',
+    approved: 'Approved, going live today:',
   },
   es: {
     hi: 'Hola equipo, actualización de pacing al',
@@ -34,6 +35,7 @@ const T = {
     sign: 'Las recomendaciones requieren aprobación antes de aplicar cambios.',
     type: { underspend: 'Subinversión', overspend: 'Sobreinversión', stall: 'Entrega detenida', fatigue: 'Fatiga creativa', cpm: 'Alza de CPM', missing: 'Datos faltantes' },
     atStake: 'en juego',
+    approved: 'Aprobado, se aplica hoy:',
   },
   pt: {
     hi: 'Oi time, atualização de pacing em',
@@ -48,6 +50,7 @@ const T = {
     sign: 'As recomendações precisam de aprovação antes de qualquer mudança.',
     type: { underspend: 'Subinvestimento', overspend: 'Superinvestimento', stall: 'Entrega parada', fatigue: 'Fadiga criativa', cpm: 'Alta de CPM', missing: 'Dados faltando' },
     atStake: 'em jogo',
+    approved: 'Aprovado, entra hoje:',
   },
 };
 
@@ -63,12 +66,13 @@ function line(a: Alert, lang: Lang): string {
   return `• ${t.type[a.type]} — ${who}: ${usd(a.impactUSD)} ${t.atStake}`;
 }
 
-export function dailyUpdate(res: EngineResult, moments: Moment[], lang: Lang): string {
+export function dailyUpdate(res: EngineResult, moments: Moment[], lang: Lang, decisions: Record<string, 'approved' | 'dismissed'> = {}): string {
   const t = T[lang];
   const loc = LOCALE[lang];
   const tot = res.totals;
   const onPace = res.rows.filter((r) => r.status === 'green').length;
-  const act = res.alerts.filter((a) => a.severity !== 'info');
+  const act = res.alerts.filter((a) => a.severity !== 'info' && !decisions[a.id]);
+  const approved = res.alerts.filter((a) => decisions[a.id] === 'approved');
   const info = res.alerts.filter((a) => a.severity === 'info');
   const upcoming = moments
     .filter((m) => m.end > res.asOf)
@@ -82,6 +86,11 @@ export function dailyUpdate(res: EngineResult, moments: Moment[], lang: Lang): s
   out.push(t.proj(usd(tot.projectedUSD), pct(tot.projectedUSD / tot.budgetUSD)));
   out.push(t.onPace(onPace, res.rows.length));
   out.push('');
+  if (approved.length) {
+    out.push(t.approved);
+    approved.forEach((a) => out.push(line(a, lang)));
+    out.push('');
+  }
   if (act.length) {
     out.push(t.needs);
     act.slice(0, 5).forEach((a) => out.push(line(a, lang)));

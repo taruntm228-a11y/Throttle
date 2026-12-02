@@ -29,7 +29,7 @@ export function AlertCard({ a }: { a: Alert }) {
       {open && (
         <div className="px-4 pb-3 text-[14px] space-y-2">
           <p className="text-pit-mute">{a.why}</p>
-          <p><span className="text-volt font-medium">Do this: </span>{a.action}</p>
+          <p><span className="text-volt-ink font-semibold">Do this: </span>{a.action}</p>
         </div>
       )}
     </li>
