@@ -53,7 +53,7 @@ export function DataPanel({
                 />
                 <button
                   onClick={() => {
-                    const csv = toCsv(f.kind === 'plan' ? SAMPLE_PLAN : generateSampleSpend());
+                    const csv = f.kind === 'plan' ? toCsv(SAMPLE_PLAN) : toCsv(generateSampleSpend());
                     const a = document.createElement('a');
                     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
                     a.download = f.file;
