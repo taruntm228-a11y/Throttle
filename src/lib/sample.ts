@@ -16,21 +16,22 @@ function mulberry32(seed: number) {
 export const SAMPLE_MONTH = '2026-11';
 export const SAMPLE_AS_OF = '2026-11-19';
 
+// Monthly budgets sized at roughly $10K-$35K USD per line.
 export const SAMPLE_PLAN: PlanRow[] = [
-  { market: 'Mexico', platform: 'Meta', month: SAMPLE_MONTH, currency: 'MXN', budget: 1_800_000 },
-  { market: 'Mexico', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'MXN', budget: 1_200_000 },
-  { market: 'Mexico', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'MXN', budget: 900_000 },
-  { market: 'Mexico', platform: 'Snapchat', month: SAMPLE_MONTH, currency: 'MXN', budget: 300_000 },
-  { market: 'Brazil', platform: 'Meta', month: SAMPLE_MONTH, currency: 'BRL', budget: 600_000 },
-  { market: 'Brazil', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'BRL', budget: 450_000 },
-  { market: 'Brazil', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'BRL', budget: 380_000 },
-  { market: 'Brazil', platform: 'Twitch', month: SAMPLE_MONTH, currency: 'BRL', budget: 120_000 },
-  { market: 'Colombia', platform: 'Meta', month: SAMPLE_MONTH, currency: 'COP', budget: 380_000_000 },
-  { market: 'Colombia', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'COP', budget: 260_000_000 },
-  { market: 'Colombia', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'COP', budget: 200_000_000 },
-  { market: 'Chile', platform: 'Meta', month: SAMPLE_MONTH, currency: 'CLP', budget: 90_000_000 },
-  { market: 'Chile', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'CLP', budget: 60_000_000 },
-  { market: 'Chile', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'CLP', budget: 50_000_000 },
+  { market: 'Mexico', platform: 'Meta', month: SAMPLE_MONTH, currency: 'MXN', budget: 650_000 },
+  { market: 'Mexico', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'MXN', budget: 520_000 },
+  { market: 'Mexico', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'MXN', budget: 370_000 },
+  { market: 'Mexico', platform: 'Snapchat', month: SAMPLE_MONTH, currency: 'MXN', budget: 185_000 },
+  { market: 'Brazil', platform: 'Meta', month: SAMPLE_MONTH, currency: 'BRL', budget: 175_000 },
+  { market: 'Brazil', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'BRL', budget: 140_000 },
+  { market: 'Brazil', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'BRL', budget: 97_000 },
+  { market: 'Brazil', platform: 'Twitch', month: SAMPLE_MONTH, currency: 'BRL', budget: 54_000 },
+  { market: 'Colombia', platform: 'Meta', month: SAMPLE_MONTH, currency: 'COP', budget: 88_000_000 },
+  { market: 'Colombia', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'COP', budget: 64_000_000 },
+  { market: 'Colombia', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'COP', budget: 48_000_000 },
+  { market: 'Chile', platform: 'Meta', month: SAMPLE_MONTH, currency: 'CLP', budget: 17_000_000 },
+  { market: 'Chile', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'CLP', budget: 13_000_000 },
+  { market: 'Chile', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'CLP', budget: 9_400_000 },
 ];
 
 // Baseline CPM (local currency) and CTR by platform, plus a per-market CPM scale.

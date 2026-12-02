@@ -60,11 +60,11 @@ export default function Page() {
         <div className="max-w-[1320px] mx-auto px-5 lg:px-8 pt-6 flex flex-wrap items-end justify-between gap-4">
           <div className="flex items-end gap-4">
             <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden>
-              <rect x="2" y="2" width="30" height="30" rx="3" fill="none" stroke="#95D600" strokeWidth="2.5" />
-              <path d="M9 24 L15 10 M17 24 L23 10" stroke="#95D600" strokeWidth="3" strokeLinecap="round" />
+              <path d="M8 31 V4" stroke="#F2F3EE" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M9 5 H29 L24 11.5 L29 18 H9 Z" fill="#95D600" />
             </svg>
             <div>
-              <h1 className="font-display font-bold text-[40px] leading-[0.85] tracking-wide">Pit Wall</h1>
+              <h1 className="font-display font-bold text-[40px] leading-[0.85] tracking-wide">Green Flag</h1>
               <p className="text-pit-mute text-[14px] mt-1">Paid media pacing for Latin America</p>
             </div>
           </div>
