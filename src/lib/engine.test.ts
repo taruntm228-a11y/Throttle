@@ -113,3 +113,23 @@ describe('CSV round trip', () => {
     expect(bad.errors[0]).toMatch(/missing column/);
   });
 });
+
+describe('real-world plan files', () => {
+  it('reads a plan with a title block, $ amounts, extra columns and a total row', () => {
+    const csv = [
+      'LATAM Always-On November 2026 Media Plan,,,,,',
+      'Prepared by Tarun,,,,,',
+      ',,,,,',
+      'Market,Platform,Month,Currency,Budget,Objective',
+      'Mexico,Meta,2026-11,USD,"$45,000",Awareness',
+      'Brazil,TikTok,2026-11,USD,"$40,000",Reach',
+      'Total,,,,"$85,000",',
+    ].join('\n');
+    const r = parsePlan(csv);
+    expect(r.errors).toEqual([]);
+    expect(r.rows).toEqual([
+      { market: 'Mexico', platform: 'Meta', month: '2026-11', currency: 'USD', budget: 45000 },
+      { market: 'Brazil', platform: 'TikTok', month: '2026-11', currency: 'USD', budget: 40000 },
+    ]);
+  });
+});

@@ -62,7 +62,7 @@ const ADS: Record<string, { name: string; share: number }[]> = {
   Twitch: [{ name: 'Preroll_Gaming', share: 1 }],
 };
 
-/** The problems planted in the sample. The test suite checks Pit Wall finds exactly these. */
+/** The problems planted in the sample. The test suite checks Throttle finds exactly these. */
 export const PLANTED = [
   { type: 'underspend', market: 'Brazil', platform: 'Meta', story: 'Delivery fell to ~62% of plan from Nov 10 (audience too narrow after a targeting change).' },
   { type: 'overspend', market: 'Mexico', platform: 'TikTok', story: "Daily budget wasn't lowered for the Buen Fin hold and kept running ~45% hot from Nov 14." },

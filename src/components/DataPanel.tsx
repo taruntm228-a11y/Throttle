@@ -8,7 +8,7 @@ import { Panel } from './ui';
 export function DataPanel({
   source, plan, spend, onPlan, onSpend, onSample,
 }: {
-  source: 'sample' | 'uploaded';
+  source: 'sample' | 'uploaded' | 'empty';
   plan: PlanRow[];
   spend: SpendRow[];
   onPlan: (rows: PlanRow[]) => void;
@@ -19,13 +19,26 @@ export function DataPanel({
   const [msg, setMsg] = useState<string>('');
 
   const read = async (file: File, kind: 'plan' | 'spend') => {
-    const text = await file.text();
+    let text: string;
+    if (/\.xlsx?$/i.test(file.name)) {
+      // Excel: read the "Media plan" tab if there is one, otherwise the first tab.
+      const XLSX = await import('xlsx');
+      const wb = XLSX.read(await file.arrayBuffer());
+      const name = wb.SheetNames.find((n) => /media\s*plan|delivery|export/i.test(n)) ?? wb.SheetNames[0];
+      text = XLSX.utils.sheet_to_csv(wb.Sheets[name]);
+    } else text = await file.text();
     const r = kind === 'plan' ? parsePlan(text) : parseSpend(text);
     setErrors(r.errors);
     if (r.rows.length && !r.errors.some((e) => e.includes('missing column'))) {
       if (kind === 'plan') onPlan(r.rows as PlanRow[]);
       else onSpend(r.rows as SpendRow[]);
-      setMsg(`Loaded ${r.rows.length.toLocaleString()} rows from ${file.name}${r.errors.length ? `. Skipped rows with errors below.` : '.'}`);
+      const total = kind === 'plan' ? (r.rows as PlanRow[]).reduce((a, p) => a + p.budget, 0) : 0;
+      const markets = kind === 'plan' ? new Set((r.rows as PlanRow[]).map((p) => p.market)).size : 0;
+      setMsg(
+        kind === 'plan'
+          ? `Media plan loaded: ${r.rows.length} lines across ${markets} markets, ${total.toLocaleString()} ${(r.rows as PlanRow[])[0].currency} in total.${spend.length ? '' : ' Now load the delivery export.'}`
+          : `Delivery export loaded: ${r.rows.length.toLocaleString()} rows.${plan.length ? '' : ' Now load the media plan.'}`,
+      );
     } else setMsg('');
   };
 
@@ -42,11 +55,11 @@ export function DataPanel({
           ].map((f) => (
             <div key={f.kind}>
               <label className="font-medium block">{f.label}</label>
-              <p className="text-[13px] text-pit-mute mb-2">Columns: {f.cols}</p>
+              <p className="text-[13px] text-pit-mute mb-2">CSV or Excel. Needs: {f.cols}. Extra columns are fine.</p>
               <div className="flex flex-wrap items-center gap-3">
                 <input
                   type="file"
-                  accept=".csv,text/csv"
+                  accept=".csv,.xlsx,text/csv"
                   aria-label={`Upload ${f.label}`}
                   onChange={(e) => e.target.files?.[0] && read(e.target.files[0], f.kind)}
                   className="text-[13px] file:mr-3 file:px-3 file:py-1.5 file:rounded file:border-0 file:bg-pit-text file:text-white file:font-semibold file:cursor-pointer"
@@ -78,7 +91,7 @@ export function DataPanel({
 
       <Panel title="What's loaded">
         <dl className="p-5 grid grid-cols-2 gap-y-4 gap-x-6 text-[14px]">
-          <div><dt className="text-pit-mute">Source</dt><dd>{source === 'sample' ? 'Sample month (made-up numbers)' : 'Your files'}</dd></div>
+          <div><dt className="text-pit-mute">Source</dt><dd>{source === 'sample' ? 'Sample month (made-up numbers)' : source === 'uploaded' ? 'Your files' : 'Nothing yet'}</dd></div>
           <div><dt className="text-pit-mute">Plan month</dt><dd>{months.join(', ') || 'None'}</dd></div>
           <div><dt className="text-pit-mute">Plan lines</dt><dd className="num text-[18px]">{plan.length}</dd></div>
           <div><dt className="text-pit-mute">Delivery rows</dt><dd className="num text-[18px]">{spend.length.toLocaleString()}</dd></div>
@@ -86,7 +99,7 @@ export function DataPanel({
         </dl>
         <div className="px-5 pb-5 text-[13px] text-pit-mute space-y-2 max-w-[70ch]">
           <p>Export daily data at ad level from each platform with the date, spend, impressions, clicks and reach columns, then stack the files into one CSV. Market and platform names must match the media plan.</p>
-          <p>The sample month has six problems planted in it. The test suite checks that Pit Wall flags all six and nothing else.</p>
+          <p>The sample month has six problems planted in it. The test suite checks that Throttle flags all six and nothing else.</p>
         </div>
       </Panel>
     </div>

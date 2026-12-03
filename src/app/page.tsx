@@ -77,12 +77,12 @@ function buildTiles(res: EngineResult, spend: SpendRow[], fx: FxState, pendingIm
 }
 
 export default function Page() {
-  const [plan, setPlan] = useState<PlanRow[]>(SAMPLE_PLAN);
-  const [spend, setSpend] = useState<SpendRow[]>(() => generateSampleSpend());
+  const [plan, setPlan] = useState<PlanRow[]>([]);
+  const [spend, setSpend] = useState<SpendRow[]>([]);
   const [moments, setMoments] = useState<Moment[]>(SAMPLE_MOMENTS);
   const [rules, setRules] = useState<Rules>(DEFAULT_RULES);
   const [fx, setFx] = useState<FxState>(FALLBACK_FX);
-  const [source, setSource] = useState<'sample' | 'uploaded'>('sample');
+  const [source, setSource] = useState<'sample' | 'uploaded' | 'empty'>('empty');
   const [tab, setTab] = useState<Tab>('summary');
   const [market, setMarket] = useState<string>('Mexico');
   const [lang, setLang] = useState<Lang>('en');
@@ -92,6 +92,7 @@ export default function Page() {
   useEffect(() => { fetchLiveFx().then(setFx); }, []);
 
   const { res, error } = useMemo((): { res: EngineResult | null; error: string | null } => {
+    if (!plan.length || !spend.length) return { res: null, error: null };
     try {
       return { res: runEngine({ plan, spend, moments, rules, fx }), error: null };
     } catch (e) {
@@ -108,6 +109,11 @@ export default function Page() {
   const decide = (id: string, d: Decision | null) =>
     setDecisions((prev) => { const n = { ...prev }; if (d) n[id] = d; else delete n[id]; return n; });
   const pick = (m: string) => { setMarket(m); setTab('markets'); };
+  const onPlan = (r: PlanRow[]) => { setPlan(r); setSource('uploaded'); setDecisions({}); };
+  const onSpend = (r: SpendRow[]) => { setSpend(r); setSource('uploaded'); setDecisions({}); };
+  const onSample = () => { setPlan(SAMPLE_PLAN); setSpend(generateSampleSpend()); setMoments(SAMPLE_MOMENTS); setSource('sample'); setDecisions({}); setTab('summary'); };
+  // Once both files are in, go straight to the Summary.
+  useEffect(() => { if (source === 'uploaded' && plan.length && spend.length) setTab('summary'); }, [source, plan.length, spend.length]);
   const title = NAV.find((n) => n.id === tab)!.label;
 
   return (
@@ -129,8 +135,8 @@ export default function Page() {
           ))}
         </nav>
         <div className="hidden lg:block mt-auto px-5 py-5 text-[12px] text-[#8A8A8A] space-y-1 border-t border-[#1F1F1F]">
-          <p>{source === 'sample' ? 'Sample month, made-up numbers' : 'Your data'}</p>
-          <p title={fx.asOf}>{plan.every((p) => p.currency === 'USD') ? 'All amounts in USD' : fx.source === 'live' ? 'Live exchange rates' : 'Approximate exchange rates'}</p>
+          <p>{source === 'sample' ? 'Sample month, made-up numbers' : source === 'uploaded' ? 'Your data' : 'No data loaded yet'}</p>
+          <p title={fx.asOf}>{plan.length && plan.every((p) => p.currency === 'USD') ? 'All amounts in USD' : fx.source === 'live' ? 'Live exchange rates' : 'Approximate exchange rates'}</p>
           <p>Built by Tarun Mishra</p>
         </div>
       </aside>
@@ -153,6 +159,35 @@ export default function Page() {
 
         <main className="max-w-[1240px] mx-auto px-5 lg:px-8 py-6 space-y-5">
           {error && <p className="text-flag-red">Can't run the numbers: {error} Load a media plan in Data.</p>}
+
+          {!res && !error && tab !== 'rules' && tab !== 'data' && (
+            <>
+              <Panel>
+                <div className="p-6 lg:p-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center">
+                  <div>
+                    <h2 className="text-[28px] font-semibold leading-tight">Start with this month's media plan</h2>
+                    <p className="text-pit-mute mt-2 max-w-[52ch]">
+                      Throttle paces every market and platform against the plan, flags what is drifting, and proposes the fix. Nothing changes in the ad accounts until you approve it.
+                    </p>
+                    <button onClick={onSample} className="mt-5 px-4 py-2 rounded-lg bg-pit-text text-white text-[14px] font-semibold">Explore the sample month</button>
+                  </div>
+                  <ol className="space-y-3">
+                    {[
+                      ['Load the media plan', 'Excel or CSV: market, platform, month, currency and budget for each line.'],
+                      ['Load the delivery data', 'Daily spend, impressions, clicks and reach per ad. Exported from each platform, or pulled through its API.'],
+                      ['Act on what matters', 'Throttle paces each line against the plan and ranks the fixes by money at stake.'],
+                    ].map(([t, d], i) => (
+                      <li key={t} className="flex gap-3 bg-pit-raised border border-pit-line rounded-lg p-3.5">
+                        <span className="num text-[20px] w-7 h-7 shrink-0 rounded-md bg-[#95D600] text-black grid place-items-center leading-none">{i + 1}</span>
+                        <div><p className="font-medium">{t}</p><p className="text-[13px] text-pit-mute">{d}</p></div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </Panel>
+              <DataPanel source={source} plan={plan} spend={spend} onPlan={onPlan} onSpend={onSpend} onSample={onSample} />
+            </>
+          )}
 
           {res && tab === 'summary' && (
             <>
@@ -208,9 +243,9 @@ export default function Page() {
               source={source}
               plan={plan}
               spend={spend}
-              onPlan={(r) => { setPlan(r); setSource('uploaded'); setDecisions({}); }}
-              onSpend={(r) => { setSpend(r); setSource('uploaded'); setDecisions({}); }}
-              onSample={() => { setPlan(SAMPLE_PLAN); setSpend(generateSampleSpend()); setMoments(SAMPLE_MOMENTS); setSource('sample'); setDecisions({}); }}
+              onPlan={onPlan}
+              onSpend={onSpend}
+              onSample={onSample}
             />
           )}
         </main>
