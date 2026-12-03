@@ -130,7 +130,7 @@ export default function Page() {
         </nav>
         <div className="hidden lg:block mt-auto px-5 py-5 text-[12px] text-[#8A8A8A] space-y-1 border-t border-[#1F1F1F]">
           <p>{source === 'sample' ? 'Sample month, made-up numbers' : 'Your data'}</p>
-          <p title={fx.asOf}>{fx.source === 'live' ? 'Live exchange rates' : 'Approximate exchange rates'}</p>
+          <p title={fx.asOf}>{plan.every((p) => p.currency === 'USD') ? 'All amounts in USD' : fx.source === 'live' ? 'Live exchange rates' : 'Approximate exchange rates'}</p>
           <p>Built by Tarun Mishra</p>
         </div>
       </aside>

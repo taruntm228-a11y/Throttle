@@ -16,33 +16,41 @@ function mulberry32(seed: number) {
 export const SAMPLE_MONTH = '2026-11';
 export const SAMPLE_AS_OF = '2026-11-19';
 
-// Monthly budgets sized at roughly $10K-$35K USD per line.
+// Monthly budgets in USD, $10K-$50K per line. Meta gets the biggest share, as it does for most CPG
+// advertisers; Brazil and Mexico are the largest markets. Many multinational advertisers bill LATAM
+// ad accounts in USD; uploads in local currency also work and are converted to USD.
 export const SAMPLE_PLAN: PlanRow[] = [
-  { market: 'Mexico', platform: 'Meta', month: SAMPLE_MONTH, currency: 'MXN', budget: 650_000 },
-  { market: 'Mexico', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'MXN', budget: 520_000 },
-  { market: 'Mexico', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'MXN', budget: 370_000 },
-  { market: 'Mexico', platform: 'Snapchat', month: SAMPLE_MONTH, currency: 'MXN', budget: 185_000 },
-  { market: 'Brazil', platform: 'Meta', month: SAMPLE_MONTH, currency: 'BRL', budget: 175_000 },
-  { market: 'Brazil', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'BRL', budget: 140_000 },
-  { market: 'Brazil', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'BRL', budget: 97_000 },
-  { market: 'Brazil', platform: 'Twitch', month: SAMPLE_MONTH, currency: 'BRL', budget: 54_000 },
-  { market: 'Colombia', platform: 'Meta', month: SAMPLE_MONTH, currency: 'COP', budget: 88_000_000 },
-  { market: 'Colombia', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'COP', budget: 64_000_000 },
-  { market: 'Colombia', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'COP', budget: 48_000_000 },
-  { market: 'Chile', platform: 'Meta', month: SAMPLE_MONTH, currency: 'CLP', budget: 17_000_000 },
-  { market: 'Chile', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'CLP', budget: 13_000_000 },
-  { market: 'Chile', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'CLP', budget: 9_400_000 },
+  { market: 'Mexico', platform: 'Meta', month: SAMPLE_MONTH, currency: 'USD', budget: 45_000 },
+  { market: 'Mexico', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'USD', budget: 35_000 },
+  { market: 'Mexico', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'USD', budget: 22_000 },
+  { market: 'Mexico', platform: 'Snapchat', month: SAMPLE_MONTH, currency: 'USD', budget: 10_000 },
+  { market: 'Brazil', platform: 'Meta', month: SAMPLE_MONTH, currency: 'USD', budget: 50_000 },
+  { market: 'Brazil', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'USD', budget: 40_000 },
+  { market: 'Brazil', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'USD', budget: 25_000 },
+  { market: 'Brazil', platform: 'Twitch', month: SAMPLE_MONTH, currency: 'USD', budget: 10_000 },
+  { market: 'Colombia', platform: 'Meta', month: SAMPLE_MONTH, currency: 'USD', budget: 22_000 },
+  { market: 'Colombia', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'USD', budget: 18_000 },
+  { market: 'Colombia', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'USD', budget: 12_000 },
+  { market: 'Chile', platform: 'Meta', month: SAMPLE_MONTH, currency: 'USD', budget: 18_000 },
+  { market: 'Chile', platform: 'TikTok', month: SAMPLE_MONTH, currency: 'USD', budget: 14_000 },
+  { market: 'Chile', platform: 'YouTube', month: SAMPLE_MONTH, currency: 'USD', budget: 10_000 },
 ];
 
-// Baseline CPM (local currency) and CTR by platform, plus a per-market CPM scale.
+// Baseline CPM in USD by market and platform, set inside 2026 public benchmark ranges
+// (Meta and TikTok country tables; YouTube LATAM ranges). Twitch is an estimate.
+const CPM: Record<string, Record<string, number>> = {
+  Mexico: { Meta: 3.5, TikTok: 2.6, YouTube: 3.0, Snapchat: 2.0 },
+  Brazil: { Meta: 3.4, TikTok: 2.5, YouTube: 2.8, Twitch: 4.0 },
+  Colombia: { Meta: 2.0, TikTok: 2.0, YouTube: 2.2 },
+  Chile: { Meta: 3.2, TikTok: 2.2, YouTube: 2.6 },
+};
 const PLATFORM = {
-  Meta: { cpmUsd: 2.2, ctr: 0.011, freq: 1.35 },
-  TikTok: { cpmUsd: 1.8, ctr: 0.014, freq: 1.4 },
-  YouTube: { cpmUsd: 3.0, ctr: 0.006, freq: 1.3 },
-  Snapchat: { cpmUsd: 1.5, ctr: 0.008, freq: 1.5 },
-  Twitch: { cpmUsd: 4.0, ctr: 0.005, freq: 1.6 },
+  Meta: { ctr: 0.011, freq: 1.35 },
+  TikTok: { ctr: 0.014, freq: 1.4 },
+  YouTube: { ctr: 0.006, freq: 1.3 },
+  Snapchat: { ctr: 0.008, freq: 1.5 },
+  Twitch: { ctr: 0.005, freq: 1.6 },
 } as const;
-const FX: Record<string, number> = { MXN: 18.5, BRL: 5.4, COP: 4000, CLP: 940 };
 const CODE: Record<string, string> = { Mexico: 'MX', Brazil: 'BR', Colombia: 'CO', Chile: 'CL' };
 const PCODE: Record<string, string> = { Meta: 'META', TikTok: 'TT', YouTube: 'YT', Snapchat: 'SC', Twitch: 'TW' };
 
@@ -73,7 +81,7 @@ export function generateSampleSpend(): SpendRow[] {
   for (const p of SAMPLE_PLAN) {
     const plan = dailyPlan(p.budget, SAMPLE_MONTH, p.market, SAMPLE_MOMENTS);
     const pf = PLATFORM[p.platform as keyof typeof PLATFORM];
-    const baseCpm = pf.cpmUsd * FX[p.currency];
+    const baseCpm = CPM[p.market][p.platform];
     const campaign = `${CODE[p.market]}_${PCODE[p.platform]}_Nov26_Always-On`;
 
     for (const day of days) {

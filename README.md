@@ -6,7 +6,7 @@ Built as a working concept by Tarun Mishra. The sample month uses made-up number
 
 ## What it does
 
-- **Paces every market and platform against the media plan**, in local currency (MXN, BRL, COP, CLP), with a USD roll-up.
+- **Paces every market and platform against the media plan**, in USD or local currency (MXN, BRL, COP, CLP), rolled up to USD. The sample month uses USD budgets of $10K–$50K per line, with CPMs set inside 2026 public benchmark ranges for each country.
 - **Weights the plan around moments.** A race weekend gets more budget, a retail sale where auctions get expensive gets less. Pacing is judged against that curve, not a straight line.
 - **Flags what needs action today, ranked by dollars at stake:**
   - Underspend and overspend vs. the plan (projected month-end)
