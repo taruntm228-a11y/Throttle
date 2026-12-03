@@ -8,6 +8,7 @@ export function money(n: number, currency: string): string {
   else if (abs >= 1e6) s = `${(n / 1e6).toFixed(abs >= 1e8 ? 0 : 2)}M`;
   else if (abs >= 1e4) s = `${(n / 1e3).toFixed(0)}K`;
   else if (abs >= 1e3) s = `${(n / 1e3).toFixed(1)}K`;
+  else if (abs < 100 && abs !== 0) s = n.toFixed(2);
   else s = n.toFixed(0);
   return `${sym}${s}`;
 }
