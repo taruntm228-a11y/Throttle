@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DataPanel } from '@/components/DataPanel';
 import { MarketView } from '@/components/MarketView';
 import { MonthTrack } from '@/components/MonthTrack';
@@ -15,6 +15,7 @@ import { SAMPLE_MOMENTS } from '@/lib/moments';
 import { SAMPLE_PLAN, generateSampleSpend } from '@/lib/sample';
 import { DEFAULT_RULES, type EngineResult, type Moment, type PlanRow, type Rules, type SpendRow } from '@/lib/types';
 import { dailyUpdate, type Lang } from '@/lib/update';
+import { addFile, mergePlans, mergeSpend, type LoadedFile } from '@/lib/files';
 
 type Tab = 'summary' | 'markets' | 'update' | 'rules' | 'data';
 const NAV: { id: Tab; label: string; icon: string }[] = [
@@ -77,8 +78,10 @@ function buildTiles(res: EngineResult, spend: SpendRow[], fx: FxState, pendingIm
 }
 
 export default function Page() {
-  const [plan, setPlan] = useState<PlanRow[]>([]);
-  const [spend, setSpend] = useState<SpendRow[]>([]);
+  const [planFiles, setPlanFiles] = useState<LoadedFile<PlanRow>[]>([]);
+  const [spendFiles, setSpendFiles] = useState<LoadedFile<SpendRow>[]>([]);
+  const plan = useMemo(() => mergePlans(planFiles), [planFiles]);
+  const spend = useMemo(() => mergeSpend(spendFiles), [spendFiles]);
   const [moments, setMoments] = useState<Moment[]>(SAMPLE_MOMENTS);
   const [rules, setRules] = useState<Rules>(DEFAULT_RULES);
   const [fx, setFx] = useState<FxState>(FALLBACK_FX);
@@ -109,11 +112,28 @@ export default function Page() {
   const decide = (id: string, d: Decision | null) =>
     setDecisions((prev) => { const n = { ...prev }; if (d) n[id] = d; else delete n[id]; return n; });
   const pick = (m: string) => { setMarket(m); setTab('markets'); };
-  const onPlan = (r: PlanRow[]) => { setPlan(r); setSource('uploaded'); setDecisions({}); };
-  const onSpend = (r: SpendRow[]) => { setSpend(r); setSource('uploaded'); setDecisions({}); };
-  const onSample = () => { setPlan(SAMPLE_PLAN); setSpend(generateSampleSpend()); setMoments(SAMPLE_MOMENTS); setSource('sample'); setDecisions({}); setTab('summary'); };
+  const fromSample = (f: { id: string }) => f.id.startsWith('sample-');
+  // Loading your own file clears the sample month, so the two never mix.
+  const onPlan = (r: PlanRow[], name: string) => { setPlanFiles((fs) => addFile(fs.filter((f) => !fromSample(f)), name, r)); setSpendFiles((fs) => fs.filter((f) => !fromSample(f))); setSource('uploaded'); setDecisions({}); };
+  const onSpend = (r: SpendRow[], name: string) => { setSpendFiles((fs) => addFile(fs.filter((f) => !fromSample(f)), name, r)); setPlanFiles((fs) => fs.filter((f) => !fromSample(f))); setSource('uploaded'); setDecisions({}); };
+  const onRemove = (kind: 'plan' | 'spend', id: string) => {
+    const left = (kind === 'plan' ? planFiles : spendFiles).filter((f) => f.id !== id);
+    if (kind === 'plan') setPlanFiles(left as LoadedFile<PlanRow>[]); else setSpendFiles(left as LoadedFile<SpendRow>[]);
+    const other = kind === 'plan' ? spendFiles : planFiles;
+    if (!left.length && !other.length) setSource('empty');
+    setDecisions({});
+  };
+  const onClear = () => { setPlanFiles([]); setSpendFiles([]); setSource('empty'); setDecisions({}); };
+  const onSample = () => {
+    setPlanFiles([{ id: 'sample-plan', name: 'Sample media plan (November 2026)', rows: SAMPLE_PLAN }]);
+    setSpendFiles([{ id: 'sample-spend', name: 'Sample delivery export (Nov 1-19)', rows: generateSampleSpend() }]);
+    setMoments(SAMPLE_MOMENTS); setSource('sample'); setDecisions({}); setTab('summary');
+  };
   // Once both files are in, go straight to the Summary.
-  useEffect(() => { if (source === 'uploaded' && plan.length && spend.length) setTab('summary'); }, [source, plan.length, spend.length]);
+  // Only on the moment both are first in place: removing a file shouldn't throw you off the Data page.
+  const ready = source === 'uploaded' && plan.length > 0 && spend.length > 0;
+  const wasReady = useRef(false);
+  useEffect(() => { if (ready && !wasReady.current) setTab('summary'); wasReady.current = ready; }, [ready]);
   const title = NAV.find((n) => n.id === tab)!.label;
 
   return (
@@ -185,7 +205,7 @@ export default function Page() {
                   </ol>
                 </div>
               </Panel>
-              <DataPanel source={source} plan={plan} spend={spend} onPlan={onPlan} onSpend={onSpend} onSample={onSample} />
+              <DataPanel source={source} plan={plan} spend={spend} planFiles={planFiles} spendFiles={spendFiles} onPlan={onPlan} onSpend={onSpend} onRemove={onRemove} onClear={onClear} onSample={onSample} />
             </>
           )}
 
@@ -243,8 +263,12 @@ export default function Page() {
               source={source}
               plan={plan}
               spend={spend}
+              planFiles={planFiles}
+              spendFiles={spendFiles}
               onPlan={onPlan}
               onSpend={onSpend}
+              onRemove={onRemove}
+              onClear={onClear}
               onSample={onSample}
             />
           )}

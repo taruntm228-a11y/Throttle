@@ -133,3 +133,20 @@ describe('real-world plan files', () => {
     ]);
   });
 });
+
+describe('several files', () => {
+  it('combines market plans, replaces a re-uploaded file, and never double counts', async () => {
+    const { addFile, mergePlans, mergeSpend } = await import('./files');
+    const mx = SAMPLE_PLAN.filter((p) => p.market === 'Mexico');
+    const br = SAMPLE_PLAN.filter((p) => p.market === 'Brazil');
+    let files = addFile([], 'mexico.xlsx', mx);
+    files = addFile(files, 'brazil.xlsx', br);
+    expect(mergePlans(files).length).toBe(mx.length + br.length);
+    files = addFile(files, 'mexico.xlsx', mx.slice(0, 2));
+    expect(files.length).toBe(2);
+    expect(mergePlans(files).length).toBe(2 + br.length);
+    const spend = generateSampleSpend();
+    expect(mergeSpend([{ id: 'a', name: 'a', rows: spend }, { id: 'b', name: 'b', rows: spend }]).length).toBe(spend.length);
+    expect(mergePlans(files.filter((f) => f.name !== 'brazil.xlsx')).every((p) => p.market === 'Mexico')).toBe(true);
+  });
+});
